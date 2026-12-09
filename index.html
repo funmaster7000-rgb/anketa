@@ -192,8 +192,8 @@ function view(){const s=STEPS[step];const v=V();let h='';
   <label class="fld">${E('Qayerda yashaysiz? (shahar, tuman)')}<input class="inp" id="fCity" value="${esc(D.city)}" placeholder="${E('masalan, Toshkent, Chilonzor')}"></label>
   <div class="err-t" id="err"></div></div>`;
  else if(s==='must'){const yn=(k,q,sub)=>`<div class="q"><p>${E(q)}</p>${sub?`<span class="mu">${E(sub)}</span>`:''}<div class="yn"><button type="button" class="b-opt y" data-yn="${k}:y" aria-pressed="${D[k]==='y'}">${E('Ha')}</button><button type="button" class="b-opt n" data-yn="${k}:n" aria-pressed="${D[k]==='n'}">${E('Yo‘q')}</button></div></div>`;
-  h=`<div class="step ${dir<0?'back':''}"><span class="k">${E('2-qadam · Ish sharoiti')}</span><h2>${E('Sharoitlar sizga mosmi?')}</h2>
-  ${yn('commute','Ish joyiga har kuni qatnay olasizmi?','Manzil: '+CFG.address)}${yn('sched','Ish grafigi sizga to‘g‘ri keladimi?','Grafik: '+((v&&v.schedule)||CFG.schedule))}
+  h=`<div class="step ${dir<0?'back':''}"><span class="k">${E('2-qadam · Ish joyi va ish vaqti')}</span><h2>${E('Ish joyi va vaqti sizga to‘g‘ri keladimi?')}</h2><p class="lead">${E('Kerakli ma’lumot shu yerda yozilgan — boshqa joydan qidirishingiz shart emas. Ochiq javob bering.')}</p>
+  ${yn('commute','Ish joyimiz: '+CFG.address+'. Har kuni shu yerga kelib ishlay olasizmi?','')}${yn('sched','Ish vaqti: '+((v&&v.schedule)||CFG.schedule)+'. Shu vaqtda ishlay olasizmi?','')}
   ${D.commute==='n'||D.sched==='n'?`<div class="warn">${E('Rahmat, ochiq javob uchun! Anketani baribir yuboring — boshqa mos lavozim chiqsa, sizga xabar beramiz.')}</div>`:''}
   <div class="err-t" id="err"></div></div>`}
  else if(s==='exp')h=`<div class="step ${dir<0?'back':''}"><span class="k">${E('3-qadam · Tajriba')}</span><h2>${E('Ish tajribangiz')}</h2>

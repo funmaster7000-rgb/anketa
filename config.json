@@ -1,10 +1,24 @@
 {
   "version": 1,
   "company": "FUN MASTER",
-  "address": "Toshkent shahri",
+  "address": "Qo‘qon shahri",
   "schedule": "Dushanba–shanba, 9:00–18:00",
   "hr": [
     { "id": "hr1", "name": "HR bo‘limi", "tg": "fun_master7000", "phone": "+998910587000", "active": true }
   ],
-  "vacancies": []
+  "vacancies": [
+    {
+      "id": "mxgnt2q22k49e",
+      "title": "Payvandchi (MIG/MAG)",
+      "city": "Qo‘qon",
+      "region": "Farg‘ona viloyati",
+      "address": "Qo‘qon shahri",
+      "schedule": "Dushanba–shanba, 8:00–17:00",
+      "salMin": 6000000,
+      "salMax": 10000000,
+      "skills": ["MIG/MAG payvandlash", "Chizma o‘qish", "TIG", "Nerj po‘lat", "Argon payvand"],
+      "hr": "hr1",
+      "open": true
+    }
+  ]
 }

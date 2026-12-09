@@ -118,7 +118,8 @@ textarea.inp{padding:13px 15px;min-height:96px;resize:vertical;line-height:1.45}
 <script>
 {
 /* ===== Standart sozlamalar (config.json topilmasa ishlatiladi) ===== */
-const DEF={version:1,company:'FUN MASTER',address:'Toshkent shahri',schedule:'Dushanba–shanba, 9:00–18:00',hr:[{id:'hr1',name:'HR bo‘limi',tg:'fun_master7000',phone:'+998910587000',active:true}],vacancies:[]};
+const DEF={version:1,company:'FUN MASTER',address:'Qo‘qon shahri',schedule:'Dushanba–shanba, 9:00–18:00',hr:[{id:'hr1',name:'HR bo‘limi',tg:'fun_master7000',phone:'+998910587000',active:true}],vacancies:[]};
+const REGIONS=['Toshkent shahri','Toshkent viloyati','Andijon viloyati','Farg‘ona viloyati','Namangan viloyati','Samarqand viloyati','Buxoro viloyati','Navoiy viloyati','Qashqadaryo viloyati','Surxondaryo viloyati','Jizzax viloyati','Sirdaryo viloyati','Xorazm viloyati','Qoraqalpog‘iston Respublikasi'];
 const START=['Darhol','1 hafta ichida','2 hafta ichida','1 oydan keyin'];
 const SRCMAP={tg:'Telegram kanal',telegram:'Telegram kanal',olx:'OLX',hh:'hh.uz',ig:'Instagram',instagram:'Instagram',tavsiya:'Tavsiya',ofis:'Ofisga kelgan'};
 const SRC=['Telegram kanal','OLX','hh.uz','Instagram','Tavsiya','Boshqa'];
@@ -165,7 +166,7 @@ let tt;const toast=m=>{const t=$('#toast');t.textContent=T(m);t.classList.add('o
 /* ===== Holat ===== */
 const qs=new URLSearchParams(location.search);
 let CFG=DEF,step=0,dir=1;
-let D={vid:'',vac:'',name:'',phone:'',tg:'',age:'',city:'',commute:'',sched:'',exp:'',lastPlace:'',lastWhy:'',sal:'',start:null,skills:[],motiv:'',src:'',consent:false,hr:''};
+let D={vid:'',vac:'',reg:'',region:'',name:'',phone:'',tg:'',age:'',city:'',commute:'',sched:'',exp:'',lastPlace:'',lastWhy:'',sal:'',start:null,skills:[],motiv:'',src:'',consent:false,hr:''};
 try{const d=JSON.parse(localStorage.getItem(DK)||'null');if(d&&Date.now()-(d._at||0)<7*864e5)D={...D,...d}}catch(e){}
 const save=()=>{try{localStorage.setItem(DK,JSON.stringify({...D,_at:Date.now()}))}catch(e){}};
 const vacs=()=>(CFG.vacancies||[]).filter(v=>v.open!==false);
@@ -177,11 +178,12 @@ function pickHR(){const act=(CFG.hr||[]).filter(h=>h.active!==false&&(h.tg||h.ph
 const STEPS=['start','person','must','exp','money','skills','send','done'];
 function prog(){const n=STEPS.length-2;return `<div class="prog" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i class="${i<step?'on':''}"></i>`).join('')}</div>`}
 function view(){const s=STEPS[step];const v=V();let h='';
- if(s==='start'){const list=vacs();const pre=qs.get('v');
+ if(s==='start'){const all=vacs();const regs=[...new Set(all.map(x=>x.region).filter(Boolean))];if(D.reg&&!regs.includes(D.reg))D.reg='';const list=regs.length>1&&D.reg?all.filter(x=>x.region===D.reg):all;const pre=qs.get('v');
   h=`<div class="step hero ${dir<0?'back':''}"><span class="k">${E(CFG.company)} · ${E('ishga qabul')}</span><h1>${E(v&&pre?v.title+' — sizni kutyapmiz':'Bizning jamoaga qo‘shiling')}</h1>
   <p class="lead">${E('Anketani 5 daqiqada to‘ldiring va Telegram orqali yuboring. 24 soat ichida siz bilan bog‘lanamiz.')}</p>
   <div class="pts"><div><b>5</b>${E('daqiqa')}</div><div><b>24</b>${E('soatda javob')}</div><div><b>0</b>${E('so‘m to‘lov')}</div></div>
-  ${list.length?`<div class="fld">${E('Qaysi lavozimga?')}<div class="vac">${list.map(x=>`<button type="button" class="vc" data-vid="${esc(x.id)}" aria-pressed="${D.vid===x.id}"><b>${E(x.title)}</b><span>${x.salMin||x.salMax?E(`${mln(x.salMin)}–${mln(x.salMax)} so‘m`)+' · ':''}${E(x.schedule||CFG.schedule)}</span>${(x.skills||[]).length?`<div>${x.skills.slice(0,4).map(k=>`<span class="tag">${E(k)}</span>`).join('')}</div>`:''}</button>`).join('')}</div></div>`
+  ${regs.length>1?`<div class="fld">${E('Hududingizni tanlang')}<div class="chips"><button type="button" class="chip" data-reg="" aria-pressed="${!D.reg}">${E('Barchasi')}</button>${regs.map(r=>`<button type="button" class="chip" data-reg="${esc(r)}" aria-pressed="${D.reg===r}">${E(r)}</button>`).join('')}</div></div>`:''}
+  ${list.length?`<div class="fld">${E('Qaysi lavozimga?')}<div class="vac">${list.map(x=>`<button type="button" class="vc" data-vid="${esc(x.id)}" aria-pressed="${D.vid===x.id}"><b>${E(x.title)}</b>${x.city?`<span>${E('Ish joyi: '+x.city+(x.region?', '+x.region:''))}</span>`:''}<span>${x.salMin||x.salMax?E(`${mln(x.salMin)}–${mln(x.salMax)} so‘m`)+' · ':''}${E(x.schedule||CFG.schedule)}</span>${(x.skills||[]).length?`<div>${x.skills.slice(0,4).map(k=>`<span class="tag">${E(k)}</span>`).join('')}</div>`:''}</button>`).join('')}</div></div>`
   :`<label class="fld">${E('Qaysi lavozimga ariza beryapsiz?')}<input class="inp" id="fVac" value="${esc(D.vac)}" placeholder="${E('masalan, payvandchi')}"></label>`}
   <div class="err-t" id="err"></div></div>`}
  else if(s==='person')h=`<div class="step ${dir<0?'back':''}"><span class="k">${E('1-qadam · Shaxsiy ma’lumotlar')}</span><h2>${E('Siz bilan tanishaylik')}</h2>
@@ -189,11 +191,12 @@ function view(){const s=STEPS[step];const v=V();let h='';
   <div class="fld">${E('Telefon raqam')} *${phoneField('p',D.phone,'fPhone')}</div>
   <div class="two"><label class="fld">${E('Yoshingiz')}<input class="inp" id="fAge" type="number" inputmode="numeric" min="16" max="75" value="${esc(D.age)}"></label>
   <label class="fld">${E('Telegram')} <small>${E('ixtiyoriy')}</small><input class="inp" id="fTg" value="${esc(D.tg)}" placeholder="@username" autocapitalize="off"></label></div>
-  <label class="fld">${E('Qayerda yashaysiz? (shahar, tuman)')}<input class="inp" id="fCity" value="${esc(D.city)}" placeholder="${E('masalan, Toshkent, Chilonzor')}"></label>
+  <label class="fld">${E('Qaysi hududda yashaysiz?')} *<select class="inp" id="fReg"><option value="">${E('— tanlang —')}</option>${REGIONS.map(r=>`<option value="${esc(r)}" ${(D.region||D.reg||(v&&v.region))===r?'selected':''}>${E(r)}</option>`).join('')}</select></label>
+  <label class="fld">${E('Shahar yoki tuman')}<input class="inp" id="fCity" value="${esc(D.city)}" placeholder="${E('masalan, Qo‘qon')}"></label>
   <div class="err-t" id="err"></div></div>`;
  else if(s==='must'){const yn=(k,q,sub)=>`<div class="q"><p>${E(q)}</p>${sub?`<span class="mu">${E(sub)}</span>`:''}<div class="yn"><button type="button" class="b-opt y" data-yn="${k}:y" aria-pressed="${D[k]==='y'}">${E('Ha')}</button><button type="button" class="b-opt n" data-yn="${k}:n" aria-pressed="${D[k]==='n'}">${E('Yo‘q')}</button></div></div>`;
   h=`<div class="step ${dir<0?'back':''}"><span class="k">${E('2-qadam · Ish joyi va ish vaqti')}</span><h2>${E('Ish joyi va vaqti sizga to‘g‘ri keladimi?')}</h2><p class="lead">${E('Kerakli ma’lumot shu yerda yozilgan — boshqa joydan qidirishingiz shart emas. Ochiq javob bering.')}</p>
-  ${yn('commute','Ish joyimiz: '+CFG.address+'. Har kuni shu yerga kelib ishlay olasizmi?','')}${yn('sched','Ish vaqti: '+((v&&v.schedule)||CFG.schedule)+'. Shu vaqtda ishlay olasizmi?','')}
+  ${yn('commute','Ish joyimiz: '+((v&&(v.address||v.city))||CFG.address)+'. Har kuni shu yerga kelib ishlay olasizmi?','')}${yn('sched','Ish vaqti: '+((v&&v.schedule)||CFG.schedule)+'. Shu vaqtda ishlay olasizmi?','')}
   ${D.commute==='n'||D.sched==='n'?`<div class="warn">${E('Rahmat, ochiq javob uchun! Anketani baribir yuboring — boshqa mos lavozim chiqsa, sizga xabar beramiz.')}</div>`:''}
   <div class="err-t" id="err"></div></div>`}
  else if(s==='exp')h=`<div class="step ${dir<0?'back':''}"><span class="k">${E('3-qadam · Tajriba')}</span><h2>${E('Ish tajribangiz')}</h2>
@@ -237,8 +240,8 @@ const tgIco='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><pa
 function err(m,id){const e=$('#err');if(e)e.textContent=T(m);if(id){const x=$('#'+id);if(x){x.classList.add('err');x.focus()}}return false}
 function collect(){const s=STEPS[step];const g=id=>{const x=$('#'+id);return x?x.value.trim():''};
  if(s==='start'){if(vacs().length){if(!D.vid)return err('Lavozimni tanlang');D.vac=V()?.title||''}else{D.vac=g('fVac');if(!D.vac)return err('Lavozimni yozing','fVac')}}
- if(s==='person'){D.name=g('fName');const pv=phoneVal(document,'p');D.phone=pv.v;D.age=g('fAge');D.tg=g('fTg').replace(/^https?:\/\/t\.me\//,'').replace(/^@/,'');D.city=g('fCity');
-  if(D.name.split(/\s+/).length<2)return err('Familiya va ismingizni to‘liq yozing','fName');if(!pv.ok)return err(pv.n?`Raqam to‘liq emas: ${pv.c.len} ta raqam bo‘lishi kerak`:'Telefon raqamini kiriting','fPhone');if(D.tg&&!/^[A-Za-z0-9_]{4,32}$/.test(D.tg))return err('Telegram username noto‘g‘ri','fTg')}
+ if(s==='person'){D.name=g('fName');const pv=phoneVal(document,'p');D.phone=pv.v;D.age=g('fAge');D.tg=g('fTg').replace(/^https?:\/\/t\.me\//,'').replace(/^@/,'');D.city=g('fCity');D.region=g('fReg');
+  if(D.name.split(/\s+/).length<2)return err('Familiya va ismingizni to‘liq yozing','fName');if(!pv.ok)return err(pv.n?`Raqam to‘liq emas: ${pv.c.len} ta raqam bo‘lishi kerak`:'Telefon raqamini kiriting','fPhone');if(D.tg&&!/^[A-Za-z0-9_]{4,32}$/.test(D.tg))return err('Telegram username noto‘g‘ri','fTg');if(!D.region)return err('Hududingizni tanlang','fReg')}
  if(s==='must'){if(!D.commute||!D.sched)return err('Ikkala savolga javob bering')}
  if(s==='exp'){D.exp=g('fExp');D.lastPlace=g('fLast');D.lastWhy=g('fWhy');if(D.exp==='')return err('Tajribangizni kiriting (yo‘q bo‘lsa 0)','fExp')}
  if(s==='money'){D.sal=g('fSal');if(!D.sal)return err('Maosh kutilmangizni kiriting','fSal');if(D.start==null)return err('Qachondan boshlashingizni tanlang')}
@@ -248,7 +251,7 @@ function collect(){const s=STEPS[step];const g=id=>{const x=$('#'+id);return x?x
 
 /* ===== Xabar va kod ===== */
 function b64u(str){const bytes=new TextEncoder().encode(str);let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
-function payload(){const hr=pickHR();return{v:1,vid:D.vid||'',vac:D.vac,name:D.name,phone:D.phone,tg:D.tg,age:D.age?+D.age:'',city:D.city,exp:D.exp===''?'':+D.exp,sal:+D.sal||'',last:{place:D.lastPlace,why:D.lastWhy},skills:D.skills,motiv:D.motiv,ans:{interest:'y',commute:D.commute,sched:D.sched,start:D.start},src:SRCMAP[(qs.get('src')||'').toLowerCase()]||D.src||'Boshqa',hr:hr?.id||'',consent:true,ts:Date.now()}}
+function payload(){const hr=pickHR();return{v:1,vid:D.vid||'',vac:D.vac,name:D.name,phone:D.phone,tg:D.tg,age:D.age?+D.age:'',city:[D.region,D.city].filter(Boolean).join(', '),region:D.region,exp:D.exp===''?'':+D.exp,sal:+D.sal||'',last:{place:D.lastPlace,why:D.lastWhy},skills:D.skills,motiv:D.motiv,ans:{interest:'y',commute:D.commute,sched:D.sched,start:D.start},src:SRCMAP[(qs.get('src')||'').toLowerCase()]||D.src||'Boshqa',hr:hr?.id||'',consent:true,ts:Date.now()}}
 function message(){const p=payload();const yn=x=>x==='y'?'Ha':'Yo‘q';
  return `Assalomu alaykum! Ishga anketa yubormoqdaman.
 Lavozim: ${p.vac}
@@ -264,6 +267,7 @@ async function copyMsg(){const m=message();try{await navigator.clipboard.writeTe
 /* ===== Hodisalar ===== */
 document.addEventListener('click',e=>{const t=e.target;let b;
  if(b=t.closest('[data-lang]')){lang=b.dataset.lang;try{localStorage.setItem(LK,lang)}catch(_){}view();return}
+ if(b=t.closest('[data-reg]')){D.reg=b.dataset.reg;save();view();return}
  if(b=t.closest('[data-vid]')){D.vid=b.dataset.vid;save();document.querySelectorAll('[data-vid]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#err').textContent='';return}
  if(b=t.closest('[data-yn]')){const[k,v]=b.dataset.yn.split(':');D[k]=v;save();view();return}
  if(b=t.closest('[data-st]')){D.start=+b.dataset.st;save();document.querySelectorAll('[data-st]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}

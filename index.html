@@ -44,6 +44,7 @@ h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.015em;text-wrap:balance}
 textarea.inp{padding:13px 15px;min-height:96px;resize:vertical;line-height:1.45}
 .inp:focus{border-color:var(--ac);box-shadow:0 0 0 4px rgba(91,140,255,.18)}
 .inp.err{border-color:var(--bd);box-shadow:0 0 0 4px rgba(255,90,79,.15)}
+.phf{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px}.phf .phc{padding:0 10px;font-variant-numeric:tabular-nums}.phf .phn{font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .yn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .opt{display:flex;flex-direction:column;gap:9px}
@@ -140,8 +141,25 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&
 const E=s=>esc(T(s));
 const $=s=>document.querySelector(s);
 const mln=n=>n?(n/1e6).toLocaleString('ru-RU',{maximumFractionDigits:1})+' mln':'';
-const normPh=p=>String(p||'').replace(/\D/g,'').slice(-9);
-const fmtPh=p=>{const d=normPh(p);return d.length===9?`+998 ${d.slice(0,2)} ${d.slice(2,5)}-${d.slice(5,7)}-${d.slice(7)}`:p};
+const CC=[['UZ','O‘zbekiston','998',9,'## ###-##-##','90 123-45-67'],['KZ','Qozog‘iston','7',10,'### ###-##-##','701 234-56-78'],['RU','Rossiya','7',10,'### ###-##-##','912 345-67-89'],['KG','Qirg‘iziston','996',9,'### ###-###','555 123-456'],['TJ','Tojikiston','992',9,'## ###-####','93 123-4567'],['TM','Turkmaniston','993',8,'## ##-##-##','65 12-34-56'],['AF','Afg‘oniston','93',9,'## ###-####','70 123-4567'],['TR','Turkiya','90',10,'### ###-##-##','532 123-45-67'],['AE','BAA','971',9,'## ###-####','50 123-4567'],['KR','Koreya','82',10,'## ####-####','10 1234-5678']].map(([iso,nm,code,len,mask,ex])=>({iso,nm,code,len,mask,ex}));
+const CCi=iso=>CC.find(c=>c.iso===iso)||CC[0];
+const digs=p=>String(p||'').replace(/\D/g,'');
+const CCL=[...CC].sort((a,b)=>b.code.length-a.code.length);
+function phParse(p){const raw=String(p||'').trim();let d=digs(raw);if(!d)return{cc:null,n:''};if(d.startsWith('00'))d=d.slice(2);
+ if(!raw.startsWith('+')&&!raw.startsWith('00')&&d.length<=9)return{cc:CC[0],n:d};
+ const m=CCL.find(c=>d.startsWith(c.code)&&d.length-c.code.length<=c.len);if(!m)return{cc:null,n:d};
+ const n=d.slice(m.code.length);return{cc:m.code==='7'?(/^[67]/.test(n)?CCi('KZ'):CCi('RU')):m,n}}
+function maskN(mask,n){let r='',i=0;for(const ch of mask){if(i>=n.length)break;r+=ch==='#'?n[i++]:ch}return r}
+const fmtPh=p=>{const{cc,n}=phParse(p);return cc?`+${cc.code} ${maskN(cc.mask,n)}`:(digs(p)?'+'+digs(p):'')};
+const phKey=p=>{const{cc,n}=phParse(p);return cc?cc.code+n:digs(p)};
+const normPh=phKey;
+function phoneField(key,value,id){const{cc,n}=phParse(value);const c=cc||CC[0];return `<div class="phf"><select class="inp phc" data-ph="${key}" aria-label="Davlat kodi">${CC.map(x=>`<option value="${x.iso}" ${x.iso===c.iso?'selected':''} title="${x.nm}">${x.iso} +${x.code}</option>`).join('')}</select><input class="inp phn" data-ph="${key}"${id?` id="${id}"`:''} type="tel" inputmode="tel" autocomplete="tel-national" value="${maskN(c.mask,n)}" placeholder="${c.ex}"></div>`}
+function phoneVal(root,key){const sel=root.querySelector(`select[data-ph="${key}"]`),inp=root.querySelector(`input[data-ph="${key}"]`);if(!sel||!inp)return{v:'',ok:false};const c=CCi(sel.value);const n=digs(inp.value);return{v:n?'+'+c.code+n:'',ok:n.length===c.len,c,n}}
+function phoneInput(t){const sel=t.parentElement.querySelector('.phc');let c=CCi(sel.value);const raw=t.value.trim();let d=digs(raw);
+ if(raw.startsWith('+')||raw.startsWith('00')||d.length>c.len){const p=phParse(raw.startsWith('+')||raw.startsWith('00')?raw:'+'+d);if(p.cc&&(raw.startsWith('+')||raw.startsWith('00')||d.startsWith(p.cc.code))){c=p.cc;sel.value=c.iso;t.placeholder=c.ex;d=p.n}}
+ d=d.slice(0,c.len);t.value=maskN(c.mask,d)}
+function phoneCC(sel){const c=CCi(sel.value);const t=sel.parentElement.querySelector('.phn');t.placeholder=c.ex;t.value=maskN(c.mask,digs(t.value).slice(0,c.len));t.focus()}
+
 let tt;const toast=m=>{const t=$('#toast');t.textContent=T(m);t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)};
 
 /* ===== Holat ===== */
@@ -168,7 +186,7 @@ function view(){const s=STEPS[step];const v=V();let h='';
   <div class="err-t" id="err"></div></div>`}
  else if(s==='person')h=`<div class="step ${dir<0?'back':''}"><span class="k">${E('1-qadam · Shaxsiy ma’lumotlar')}</span><h2>${E('Siz bilan tanishaylik')}</h2>
   <label class="fld">${E('Familiya va ism')} *<input class="inp" id="fName" autocomplete="name" value="${esc(D.name)}" placeholder="${E('Familiya Ism')}"></label>
-  <label class="fld">${E('Telefon raqam')} *<input class="inp" id="fPhone" inputmode="tel" autocomplete="tel" value="${esc(D.phone)}" placeholder="+998 90 123-45-67"></label>
+  <div class="fld">${E('Telefon raqam')} *${phoneField('p',D.phone,'fPhone')}</div>
   <div class="two"><label class="fld">${E('Yoshingiz')}<input class="inp" id="fAge" type="number" inputmode="numeric" min="16" max="75" value="${esc(D.age)}"></label>
   <label class="fld">${E('Telegram')} <small>${E('ixtiyoriy')}</small><input class="inp" id="fTg" value="${esc(D.tg)}" placeholder="@username" autocapitalize="off"></label></div>
   <label class="fld">${E('Qayerda yashaysiz? (shahar, tuman)')}<input class="inp" id="fCity" value="${esc(D.city)}" placeholder="${E('masalan, Toshkent, Chilonzor')}"></label>
@@ -219,8 +237,8 @@ const tgIco='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><pa
 function err(m,id){const e=$('#err');if(e)e.textContent=T(m);if(id){const x=$('#'+id);if(x){x.classList.add('err');x.focus()}}return false}
 function collect(){const s=STEPS[step];const g=id=>{const x=$('#'+id);return x?x.value.trim():''};
  if(s==='start'){if(vacs().length){if(!D.vid)return err('Lavozimni tanlang');D.vac=V()?.title||''}else{D.vac=g('fVac');if(!D.vac)return err('Lavozimni yozing','fVac')}}
- if(s==='person'){D.name=g('fName');D.phone=g('fPhone');D.age=g('fAge');D.tg=g('fTg').replace(/^https?:\/\/t\.me\//,'').replace(/^@/,'');D.city=g('fCity');
-  if(D.name.split(/\s+/).length<2)return err('Familiya va ismingizni to‘liq yozing','fName');if(normPh(D.phone).length<9)return err('Telefon raqamini to‘liq kiriting','fPhone');if(D.tg&&!/^[A-Za-z0-9_]{4,32}$/.test(D.tg))return err('Telegram username noto‘g‘ri','fTg')}
+ if(s==='person'){D.name=g('fName');const pv=phoneVal(document,'p');D.phone=pv.v;D.age=g('fAge');D.tg=g('fTg').replace(/^https?:\/\/t\.me\//,'').replace(/^@/,'');D.city=g('fCity');
+  if(D.name.split(/\s+/).length<2)return err('Familiya va ismingizni to‘liq yozing','fName');if(!pv.ok)return err(pv.n?`Raqam to‘liq emas: ${pv.c.len} ta raqam bo‘lishi kerak`:'Telefon raqamini kiriting','fPhone');if(D.tg&&!/^[A-Za-z0-9_]{4,32}$/.test(D.tg))return err('Telegram username noto‘g‘ri','fTg')}
  if(s==='must'){if(!D.commute||!D.sched)return err('Ikkala savolga javob bering')}
  if(s==='exp'){D.exp=g('fExp');D.lastPlace=g('fLast');D.lastWhy=g('fWhy');if(D.exp==='')return err('Tajribangizni kiriting (yo‘q bo‘lsa 0)','fExp')}
  if(s==='money'){D.sal=g('fSal');if(!D.sal)return err('Maosh kutilmangizni kiriting','fSal');if(D.start==null)return err('Qachondan boshlashingizni tanlang')}
@@ -230,7 +248,7 @@ function collect(){const s=STEPS[step];const g=id=>{const x=$('#'+id);return x?x
 
 /* ===== Xabar va kod ===== */
 function b64u(str){const bytes=new TextEncoder().encode(str);let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
-function payload(){const hr=pickHR();return{v:1,vid:D.vid||'',vac:D.vac,name:D.name,phone:'+998'+normPh(D.phone),tg:D.tg,age:D.age?+D.age:'',city:D.city,exp:D.exp===''?'':+D.exp,sal:+D.sal||'',last:{place:D.lastPlace,why:D.lastWhy},skills:D.skills,motiv:D.motiv,ans:{interest:'y',commute:D.commute,sched:D.sched,start:D.start},src:SRCMAP[(qs.get('src')||'').toLowerCase()]||D.src||'Boshqa',hr:hr?.id||'',consent:true,ts:Date.now()}}
+function payload(){const hr=pickHR();return{v:1,vid:D.vid||'',vac:D.vac,name:D.name,phone:D.phone,tg:D.tg,age:D.age?+D.age:'',city:D.city,exp:D.exp===''?'':+D.exp,sal:+D.sal||'',last:{place:D.lastPlace,why:D.lastWhy},skills:D.skills,motiv:D.motiv,ans:{interest:'y',commute:D.commute,sched:D.sched,start:D.start},src:SRCMAP[(qs.get('src')||'').toLowerCase()]||D.src||'Boshqa',hr:hr?.id||'',consent:true,ts:Date.now()}}
 function message(){const p=payload();const yn=x=>x==='y'?'Ha':'Yo‘q';
  return `Assalomu alaykum! Ishga anketa yubormoqdaman.
 Lavozim: ${p.vac}
@@ -240,7 +258,7 @@ Tajriba: ${p.exp} yil · Maosh: ${mln(p.sal)} so‘m
 Boshlash: ${START[p.ans.start]} · Qatnov: ${yn(p.ans.commute)} · Grafik: ${yn(p.ans.sched)}
 
 #ANKETA1:${b64u(JSON.stringify(p))}`}
-function tgLink(hr){const t=encodeURIComponent(message());return hr.tg?`https://t.me/${hr.tg}?text=${t}`:`https://t.me/+${normPh(hr.phone).length===9?'998'+normPh(hr.phone):String(hr.phone).replace(/\D/g,'')}?text=${t}`}
+function tgLink(hr){const t=encodeURIComponent(message());return hr.tg?`https://t.me/${hr.tg}?text=${t}`:`https://t.me/+${phKey(hr.phone)}?text=${t}`}
 async function copyMsg(){const m=message();try{await navigator.clipboard.writeText(m);toast('Nusxalandi. Endi Telegramda HR’ga yuboring.')}catch(e){const ta=document.createElement('textarea');ta.value=m;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Nusxalandi')}catch(_){toast('Nusxalab bo‘lmadi')}ta.remove()}}
 
 /* ===== Hodisalar ===== */
@@ -259,7 +277,8 @@ document.addEventListener('click',e=>{const t=e.target;let b;
  if(t.closest('#again')){try{localStorage.removeItem(DK)}catch(_){}location.href=location.pathname+location.search;return}});
 document.addEventListener('input',e=>{const t=e.target;if(t.classList.contains('err'))t.classList.remove('err');
  if(t.id==='fSal'){const h=$('#salH');if(h)h.textContent=t.value?T(mln(+t.value)+' so‘m'):''}
- if(t.id==='fPhone'){const d=t.value.replace(/[^\d+]/g,'');if(d!==t.value)t.value=d}});
+ if(t.classList.contains('phn'))phoneInput(t)});
+document.addEventListener('change',e=>{if(e.target.classList.contains('phc'))phoneCC(e.target)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input.inp')){e.preventDefault();($('#next')||$('#send'))?.click()}});
 
 /* ===== Ishga tushirish ===== */

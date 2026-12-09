@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "company": "FUN MASTER",
+  "address": "Toshkent shahri",
+  "schedule": "Dushanba–shanba, 9:00–18:00",
+  "hr": [
+    { "id": "hr1", "name": "HR bo‘limi", "tg": "fun_master7000", "phone": "+998910587000", "active": true }
+  ],
+  "vacancies": []
+}

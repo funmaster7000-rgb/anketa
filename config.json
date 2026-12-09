@@ -4,7 +4,13 @@
   "address": "Qo‘qon shahri",
   "schedule": "Dushanba–shanba, 9:00–18:00",
   "hr": [
-    { "id": "hr1", "name": "HR bo‘limi", "tg": "fun_master7000", "phone": "+998910587000", "active": true }
+    {
+      "id": "hr1",
+      "name": "HR bo‘limi",
+      "tg": "fun_master7000",
+      "phone": "+998910587000",
+      "active": true
+    }
   ],
   "vacancies": [
     {
@@ -16,9 +22,22 @@
       "schedule": "Dushanba–shanba, 8:00–17:00",
       "salMin": 6000000,
       "salMax": 10000000,
-      "skills": ["MIG/MAG payvandlash", "Chizma o‘qish", "TIG", "Nerj po‘lat", "Argon payvand"],
+      "skills": [
+        "MIG/MAG payvandlash",
+        "Chizma o‘qish",
+        "TIG",
+        "Nerj po‘lat",
+        "Argon payvand"
+      ],
       "hr": "hr1",
-      "open": true
+      "open": true,
+      "org": "o1"
+    }
+  ],
+  "orgs": [
+    {
+      "id": "o1",
+      "name": "FUN MASTER"
     }
   ]
 }

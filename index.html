@@ -125,17 +125,17 @@ const DK='anketa.draft.v1',LK='anketa.lang';
 
 /* ===== Lotin → Kirill ===== */
 const MAP={a:'а',b:'б',d:'д',e:'е',f:'ф',g:'г',h:'ҳ',i:'и',j:'ж',k:'к',l:'л',m:'м',n:'н',o:'о',p:'п',q:'қ',r:'р',s:'с',t:'т',u:'у',v:'в',x:'х',y:'й',z:'з',c:'с',w:'в'};
-const DI=[["o‘","ў"],["o'","ў"],["oʻ","ў"],["g‘","ғ"],["g'","ғ"],["gʻ","ғ"],["sh","ш"],["ch","ч"],["yo","ё"],["yu","ю"],["ya","я"],["ye","е"]];
-function cyrWord(w){const ac=w.match(/^([A-Z]{2,})[’ʼ'](.+)$/);if(ac)return ac[1]+cyrWord(ac[2]);if(/[a-z][A-Z]/.test(w)||/\d/.test(w)||(/^[A-Z\/]{2,}$/.test(w))||/[@:.]\w/.test(w))return w;let r='',i=0;
+const DI=[["yo‘","йў"],["yo'","йў"],["yoʻ","йў"],["o‘","ў"],["o'","ў"],["oʻ","ў"],["g‘","ғ"],["g'","ғ"],["gʻ","ғ"],["sh","ш"],["ch","ч"],["yo","ё"],["yu","ю"],["ya","я"],["ye","е"]];
+function cyrWord(w){w=w.replace(/[’'](da|ni|ga|dan|ning|lar|dagi|ka|qa|i)$/,'$1');const ac=w.match(/^([A-Z]{2,})[’ʼ'](.+)$/);if(ac)return ac[1]+cyrWord(ac[2]);const ac2=w.match(/^([A-Z]{2,})([a-z‘’].*)$/);if(ac2)return ac2[1]+cyrWord(ac2[2]);if(/_/.test(w)||/[a-z][A-Z]/.test(w)||/\d/.test(w)||(/^[A-Z\/]{2,}$/.test(w))||/[@:.]\w/.test(w))return w;let r='',i=0;
  while(i<w.length){const ch=w[i],lo=ch.toLowerCase(),up=ch!==lo;let hit=null;
   for(const[a,b]of DI){if(w.substr(i,a.length).toLowerCase()===a){hit=[a.length,b];break}}
-  if(hit){const nxtUp=w[i+1]&&w[i+1]!==w[i+1].toLowerCase();r+=up?(nxtUp||hit[1].length>1?hit[1].toUpperCase():hit[1][0].toUpperCase()+hit[1].slice(1)):hit[1];i+=hit[0];continue}
+  if(hit){const nxtUp=w[i+1]&&w[i+1]!==w[i+1].toLowerCase();r+=up?(nxtUp?hit[1].toUpperCase():hit[1][0].toUpperCase()+hit[1].slice(1)):hit[1];i+=hit[0];continue}
   if(lo==='e'&&(i===0||!/[a-zA-Zʻ‘']/.test(w[i-1]))){r+=up?'Э':'э';i++;continue}
   if(ch==='’'||ch==='ʼ'){r+='ъ';i++;continue}
   if(MAP[lo]){r+=up?MAP[lo].toUpperCase():MAP[lo];i++;continue}
   r+=ch;i++}return r}
 let lang='lat';try{lang=localStorage.getItem(LK)||'lat'}catch(e){}
-const T=s=>lang==='cyr'?String(s).replace(/[A-Za-zʻ‘'’ʼ\/@:.\d]+/g,cyrWord):String(s);
+const T=s=>lang==='cyr'?String(s).replace(/[A-Za-zʻ‘'’ʼ\/@:.\d_]+/g,cyrWord):String(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const E=s=>esc(T(s));
 const $=s=>document.querySelector(s);
